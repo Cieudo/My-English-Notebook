@@ -1,4 +1,4 @@
-import {supabase,requireUser,setupCommon,showToast} from "./supabase.js";
+import {supabase,requireUser,setupCommon,showToast,traduz} from "./supabase.js";
 import {speak} from "./pronunciation.js";
 
 setupCommon();
@@ -15,7 +15,7 @@ const labels={learning:"Aprendendo",known:"Conheço",mastered:"Dominada"};
 
 async function load(){
   const {data,error}=await supabase.from("words").select("*").eq("user_id",user.id).order("created_at",{ascending:false});
-  if(error){$("page-message").textContent=error.message;showToast("Erro ao carregar o vocabulário.","error");return;}
+  if(error){$("page-message").textContent=traduz(error);showToast("Erro ao carregar o vocabulário.","error");return;}
   words=data||[];
   render();
 }
@@ -24,7 +24,7 @@ function render(){
   const f=$("filter").value;
   const list=words.filter(w=>(w.english_word.toLowerCase().includes(q)||w.portuguese_translation.toLowerCase().includes(q))&&(f==="all"||w.mastery_level===f));
   $("word-count").textContent=`${words.length} palavra(s)`;
-  body.innerHTML=list.map(w=>`<tr><td>${esc(w.english_word)}</td><td>${esc(w.portuguese_translation)}</td><td>${esc(w.grammatical_class||"—")}</td><td><span class="status">${labels[w.mastery_level]||"Aprendendo"}</span></td><td><button class="action-btn" data-action="audio" data-id="${w.id}">Ouvir</button><button class="action-btn" data-action="edit" data-id="${w.id}">Editar</button><button class="action-btn danger" data-action="delete" data-id="${w.id}">Excluir</button><button class="action-btn" data-action="share" data-id="${w.id}">Compartilhar</button></td></tr>`).join("")||'<tr><td colspan="5" class="empty">Nenhuma palavra encontrada.</td></tr>';
+  body.innerHTML=list.map(w=>`<tr><td>${esc(w.english_word)}</td><td>${esc(w.portuguese_translation)}</td><td>${esc(w.grammatical_class||"—")}</td><td><span class="status">${labels[w.mastery_level]||"Aprendendo"}</span></td><td><button class="action-btn" data-action="audio" data-id="${w.id}">Ouvir</button><button class="action-btn" data-action="edit" data-id="${w.id}">Editar</button><button class="action-btn danger" data-action="delete" data-id="${w.id}">Excluir</button></td></tr>`).join("")||'<tr><td colspan="5" class="empty">Nenhuma palavra encontrada.</td></tr>';
 }
 form.addEventListener("submit",async e=>{
   e.preventDefault();
@@ -40,7 +40,7 @@ form.addEventListener("submit",async e=>{
     showToast(id?"Palavra atualizada com sucesso!":"Palavra adicionada ao seu vocabulário!","success");
     form.reset();$("word-id").value="";$("form-title").textContent="Adicionar palavra";$("cancel-edit").hidden=true;
     await load();
-  }catch(err){showToast(err.message||"Não foi possível salvar a palavra.","error");}
+  }catch(err){showToast(traduz(err),"error");}
   finally{submit.disabled=false;submit.textContent=original;}
 });
 $("cancel-edit").onclick=()=>{form.reset();$("word-id").value="";$("form-title").textContent="Adicionar palavra";$("cancel-edit").hidden=true;};
@@ -55,10 +55,9 @@ body.addEventListener("click",async e=>{
   if(b.dataset.action==="delete"&&confirm(`Excluir "${w.english_word}"?`)){
     b.disabled=true;
     const {error}=await supabase.from("words").delete().eq("id",w.id).eq("user_id",user.id);
-    if(error)showToast(error.message,"error");else showToast(`“${w.english_word}” foi excluída.`,"success");
+    if(error)showToast(traduz(error),"error");else showToast(`“${w.english_word}” foi excluída.`,"success");
     await load();
   }
-  if(b.dataset.action==="share")showToast("O compartilhamento entre contas ainda será implementado.","warning");
 });
 $("search").addEventListener("input",render);
 $("filter").addEventListener("change",render);

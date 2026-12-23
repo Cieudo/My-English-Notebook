@@ -1,4 +1,4 @@
-import { supabase, requireUser, setupCommon, showToast } from "./supabase.js";
+import { supabase, requireUser, setupCommon, showToast, traduz } from "./supabase.js";
 import { speak } from "./pronunciation.js";
 
 setupCommon();
@@ -7,7 +7,6 @@ const user = await requireUser();
 if (user) {
   const name = user.user_metadata?.name || user.email?.split("@")[0] || "estudante";
   document.querySelector("#greeting").textContent = `Olá, ${name}!`;
-  document.querySelector("#avatar").textContent = name.slice(0, 2).toUpperCase();
 
   const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
     dateStyle: "long",
@@ -18,19 +17,27 @@ if (user) {
     timeZone: "America/Fortaleza"
   });
 
-  async function loadDailyWord() {
+  async function loadDailyWord(skip = false) {
     const holder = document.querySelector("#daily-content");
     holder.innerHTML = '<p class="muted">Carregando palavra do dia...</p>';
-    const { data, error } = await supabase.rpc("get_daily_word");
+    const { data, error } = await supabase.rpc("daily_v2", { p_skip: skip });
 
     if (error) {
-      holder.innerHTML = `<p class="muted">Não foi possível carregar a palavra do dia: ${escapeHtml(error.message)}</p>`;
+      holder.innerHTML = `<p class="muted">Não foi possível carregar a palavra do dia: ${traduz(error)}</p>`;
       return;
     }
 
-    const word = data?.[0];
-    if (!word) {
-      holder.innerHTML = '<p class="muted">Ainda não há palavras cadastradas no banco de palavras.</p>';
+    const word = data;
+    if (word?.need_level) {
+      holder.innerHTML = '<p>Qual é o seu nível de inglês?</p><div class="account"><button class="btn secondary" data-level="beginner">Iniciante</button><button class="btn secondary" data-level="intermediate">Intermediário</button><button class="btn secondary" data-level="advanced">Avançado</button></div>';
+      holder.querySelectorAll("[data-level]").forEach(b => b.onclick = async () => {
+        const { error: e } = await supabase.from("profiles").update({ level: b.dataset.level }).eq("id", user.id);
+        if (e) showToast(traduz(e), "error"); else loadDailyWord();
+      });
+      return;
+    }
+    if (!word || word.empty) {
+      holder.innerHTML = '<p class="muted">Você já viu todas as palavras deste nível. Mude de nível no perfil.</p>';
       return;
     }
 
@@ -41,18 +48,20 @@ if (user) {
     holder.innerHTML = `
       <div class="daily-word">${escapeHtml(word.english_word)}</div>
       <div class="daily-translation">${escapeHtml(word.portuguese_translation)}</div>
-      <p class="muted">${escapeHtml(word.pronunciation || "")}${word.grammatical_class ? " · " + escapeHtml(word.grammatical_class) : ""}</p>
       <button class="btn secondary" id="speak-daily">🔊 Ouvir pronúncia</button>
       <div class="daily-example">
         <strong>Exemplo</strong>
         <p>${escapeHtml(word.example_sentence || "")}</p>
         <p class="muted">${escapeHtml(word.sentence_translation || "")}</p>
       </div>
-      <p>${escapeHtml(word.learning_tip || "")}</p>
+      <p class="muted">🔥 ${word.streak} dia(s) seguido(s)</p>
+      ${word.skips_left ? `<button class="btn secondary" id="skip">Já conheço (${word.skips_left} pulo(s))</button>` : ""}
       <button class="btn primary" id="save-daily">Adicionar ao meu vocabulário</button>
     `;
 
     document.querySelector("#speak-daily").onclick = () => speak(word.english_word);
+    const skipButton = document.querySelector("#skip");
+    if (skipButton) skipButton.onclick = () => { skipButton.disabled = true; loadDailyWord(true); };
     document.querySelector("#save-daily").onclick = async () => {
       const button = document.querySelector("#save-daily");
       button.disabled = true;
@@ -70,8 +79,6 @@ if (user) {
           user_id: user.id,
           english_word: word.english_word,
           portuguese_translation: word.portuguese_translation,
-          pronunciation: word.pronunciation,
-          grammatical_class: word.grammatical_class,
           example_sentence: word.example_sentence,
           sentence_translation: word.sentence_translation,
           mastery_level: "learning"
@@ -81,7 +88,7 @@ if (user) {
         await loadVocabularySummary();
         button.textContent = "Adicionada ao vocabulário";
       } catch (err) {
-        showToast(err.message || "Não foi possível adicionar a palavra.", "error");
+        showToast(traduz(err) || "Não foi possível adicionar a palavra.", "error");
         button.textContent = "Tentar novamente";
         button.disabled = false;
       }
@@ -96,13 +103,12 @@ if (user) {
       .order("created_at", { ascending: false });
 
     if (error) {
-      document.querySelector("#message").textContent = error.message;
+      document.querySelector("#message").textContent = traduz(error);
       return;
     }
 
     document.querySelector("#total-words").textContent = words.length;
     document.querySelector("#mastered-words").textContent = words.filter(w => w.mastery_level === "mastered").length;
-    document.querySelector("#shared-words").textContent = "—";
     document.querySelector("#recent-words").innerHTML = words.slice(0, 5).map(w => `
       <div class="recent-item">
         <div><strong>${escapeHtml(w.english_word)}</strong><small>${escapeHtml(w.portuguese_translation)}</small></div>
