@@ -160,14 +160,15 @@ function escapeHtml(value = "") {
 }
 
 // Aviso de novidades: aparece uma vez por usuário em cada aparelho.
-const newsKey = `men-news-3.0-${user?.id}`;
+const newsKey = `men-news-3.1-${user?.id}`;
 let seen = false;
 try { seen = localStorage.getItem(newsKey); } catch {}
 if (user && !seen) {
   const dialog = document.createElement("dialog");
   dialog.className = "panel news";
-  dialog.innerHTML = `<h2>Novidades da versão 3.0 🎉</h2>
+  dialog.innerHTML = `<h2>Novidades da versão 3.1 🎉</h2>
     <ul>
+      <li><strong>Exercício diário:</strong> 5 questões na aba Revisão.</li>
       <li><strong>Revisão:</strong> treine suas palavras salvas com flashcards.</li>
       <li><strong>Histórico:</strong> reveja as palavras do dia anteriores.</li>
       <li><strong>Dois sentidos:</strong> algumas palavras agora mostram mais de um uso.</li>
