@@ -23,3 +23,4 @@ input,select,textarea{font-size:16px;min-width:0}
 @media(max-width:650px){.sidebar nav{grid-template-columns:repeat(5,1fr)}.sidebar nav a{font-size:11px;padding:14px 1px}.toolbar{flex-wrap:wrap}}
 .news{color:inherit;width:min(440px,92vw);max-height:85vh;overflow:auto;margin:auto}.news::backdrop{background:#0009}.news li{margin-bottom:8px}
 .tabs{margin-bottom:12px}.options{display:grid;gap:8px}.options .right{background:#2e8b57;color:#fff;opacity:1}.options .wrong{background:#c0392b;color:#fff;opacity:1}
+.btn[hidden]{display:none}
