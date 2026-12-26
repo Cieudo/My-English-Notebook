@@ -23,8 +23,10 @@ function render(){
   const q=$("search").value.toLowerCase();
   const f=$("filter").value;
   const list=words.filter(w=>(w.english_word.toLowerCase().includes(q)||w.portuguese_translation.toLowerCase().includes(q))&&(f==="all"||w.mastery_level===f));
+  const order=$("sort").value;
+  if(order!=="new")list.sort((a,b)=>a.english_word.localeCompare(b.english_word,"en",{sensitivity:"base"})*(order==="az"?1:-1));
   $("word-count").textContent=`${words.length} palavra(s)`;
-  body.innerHTML=list.map(w=>`<tr><td>${esc(w.english_word)}</td><td>${esc(w.portuguese_translation)}</td><td>${esc(w.grammatical_class||"—")}</td><td><span class="status">${labels[w.mastery_level]||"Aprendendo"}</span></td><td><button class="action-btn" data-action="audio" data-id="${w.id}">Ouvir</button><button class="action-btn" data-action="edit" data-id="${w.id}">Editar</button><button class="action-btn danger" data-action="delete" data-id="${w.id}">Excluir</button></td></tr>`).join("")||'<tr><td colspan="5" class="empty">Nenhuma palavra encontrada.</td></tr>';
+  body.innerHTML=list.map(w=>`<tr><td>${esc(w.english_word)}</td><td>${esc([w.portuguese_translation,w.meaning2].filter(Boolean).join(" / "))}</td><td>${esc(w.grammatical_class||"—")}</td><td><span class="status">${labels[w.mastery_level]||"Aprendendo"}</span></td><td><button class="action-btn" data-action="audio" data-id="${w.id}">Ouvir</button><button class="action-btn" data-action="edit" data-id="${w.id}">Editar</button><button class="action-btn danger" data-action="delete" data-id="${w.id}">Excluir</button></td></tr>`).join("")||'<tr><td colspan="5" class="empty">Nenhuma palavra encontrada.</td></tr>';
 }
 form.addEventListener("submit",async e=>{
   e.preventDefault();
@@ -39,7 +41,7 @@ form.addEventListener("submit",async e=>{
     if(error)throw error;
     showToast(id?"Palavra atualizada com sucesso!":"Palavra adicionada ao seu vocabulário!","success");
     form.reset();$("word-id").value="";$("form-title").textContent="Adicionar palavra";$("cancel-edit").hidden=true;
-    await load();
+    await load();$("form-panel").hidden=true;
   }catch(err){showToast(traduz(err),"error");}
   finally{submit.disabled=false;submit.textContent=original;}
 });
@@ -50,7 +52,7 @@ body.addEventListener("click",async e=>{
   if(b.dataset.action==="audio"){speak(w.english_word);return;}
   if(b.dataset.action==="edit"){
     $("word-id").value=w.id;$("english").value=w.english_word;$("translation").value=w.portuguese_translation;$("grammatical").value=w.grammatical_class||"";$("mastery").value=w.mastery_level;$("example").value=w.example_sentence||"";$("example-translation").value=w.sentence_translation||"";$("notes").value=w.notes||"";
-    $("form-title").textContent="Editar palavra";$("cancel-edit").hidden=false;window.scrollTo({top:0,behavior:"smooth"});return;
+    $("form-panel").hidden=false;$("form-title").textContent="Editar palavra";$("cancel-edit").hidden=false;window.scrollTo({top:0,behavior:"smooth"});return;
   }
   if(b.dataset.action==="delete"&&confirm(`Excluir "${w.english_word}"?`)){
     b.disabled=true;
@@ -59,6 +61,8 @@ body.addEventListener("click",async e=>{
     await load();
   }
 });
+$("sort").addEventListener("change",render);
+$("add-toggle").onclick=()=>{$("form-panel").hidden=!$("form-panel").hidden;};
 $("search").addEventListener("input",render);
 $("filter").addEventListener("change",render);
 await load();

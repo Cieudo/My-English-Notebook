@@ -18,3 +18,7 @@ input,select,textarea{font-size:16px;min-width:0}
  table{min-width:0}thead{display:none}tbody,tr,td{display:block}tr{padding:12px 14px;border-bottom:1px solid var(--line)}td{border:0;padding:3px 0}
  .action-btn{padding:12px 8px 8px 0;font-size:14px}
 }
+
+.panel[hidden]{display:none}#add-toggle{margin-bottom:12px}
+@media(max-width:650px){.sidebar nav{grid-template-columns:repeat(5,1fr)}.sidebar nav a{font-size:11px;padding:14px 1px}.toolbar{flex-wrap:wrap}}
+.news{color:inherit;width:min(440px,92vw);max-height:85vh;overflow:auto;margin:auto}.news::backdrop{background:#0009}.news li{margin-bottom:8px}

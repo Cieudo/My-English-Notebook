@@ -49,16 +49,21 @@ if (user) {
       <div class="daily-word">${escapeHtml(word.english_word)}</div>
       <div class="daily-translation">${escapeHtml(word.portuguese_translation)}</div>
       <button class="btn secondary" id="speak-daily">🔊 Ouvir pronúncia</button>
-      <div class="daily-example">
-        <strong>Exemplo</strong>
-        <p>${escapeHtml(word.example_sentence || "")}</p>
-        <p class="muted">${escapeHtml(word.sentence_translation || "")}</p>
-      </div>
+      ${word.meaning2 ? '<div class="account"><button class="btn secondary" data-sense="0">Sentido 1</button><button class="btn ghost" data-sense="1">Sentido 2</button></div>' : ""}
+      <div class="daily-example" id="example-box"></div>
       <p class="muted">🔥 ${word.streak} dia(s) seguido(s)</p>
       ${word.skips_left ? `<button class="btn secondary" id="skip">Já conheço (${word.skips_left} pulo(s))</button>` : ""}
       <button class="btn primary" id="save-daily">Adicionar ao meu vocabulário</button>
     `;
 
+    const senses = [[word.portuguese_translation, word.example_sentence, word.sentence_translation], [word.meaning2, word.example2, word.translation2]];
+    const showSense = n => {
+      const [meaning, example, translated] = senses[n];
+      document.querySelector("#example-box").innerHTML = `<strong>${escapeHtml(meaning)}</strong><p>${escapeHtml(example || "")}</p><p class="muted">${escapeHtml(translated || "")}</p>`;
+      holder.querySelectorAll("[data-sense]").forEach(b => b.className = `btn ${Number(b.dataset.sense) === n ? "secondary" : "ghost"}`);
+    };
+    holder.querySelectorAll("[data-sense]").forEach(b => b.onclick = () => showSense(Number(b.dataset.sense)));
+    showSense(0);
     document.querySelector("#speak-daily").onclick = () => speak(word.english_word);
     const skipButton = document.querySelector("#skip");
     if (skipButton) skipButton.onclick = () => { skipButton.disabled = true; loadDailyWord(true); };
@@ -81,6 +86,10 @@ if (user) {
           portuguese_translation: word.portuguese_translation,
           example_sentence: word.example_sentence,
           sentence_translation: word.sentence_translation,
+          grammatical_class: word.grammatical_class,
+          meaning2: word.meaning2,
+          example2: word.example2,
+          translation2: word.translation2,
           mastery_level: "learning"
         });
         if (saveError) throw saveError;
@@ -148,4 +157,26 @@ function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
+}
+
+// Aviso de novidades: aparece uma vez por usuário em cada aparelho.
+const newsKey = `men-news-3.0-${user?.id}`;
+let seen = false;
+try { seen = localStorage.getItem(newsKey); } catch {}
+if (user && !seen) {
+  const dialog = document.createElement("dialog");
+  dialog.className = "panel news";
+  dialog.innerHTML = `<h2>Novidades da versão 3.0 🎉</h2>
+    <ul>
+      <li><strong>Revisão:</strong> treine suas palavras salvas com flashcards.</li>
+      <li><strong>Histórico:</strong> reveja as palavras do dia anteriores.</li>
+      <li><strong>Dois sentidos:</strong> algumas palavras agora mostram mais de um uso.</li>
+      <li><strong>Mais pulos:</strong> até 5 palavras por dia.</li>
+      <li><strong>Vocabulário:</strong> ordene de A-Z ou Z-A e veja a categoria.</li>
+    </ul>
+    <button class="btn primary full">Entendi</button>`;
+  dialog.querySelector("button").onclick = () => dialog.close();
+  dialog.addEventListener("close", () => { try { localStorage.setItem(newsKey, "1"); } catch {} dialog.remove(); });
+  document.body.appendChild(dialog);
+  dialog.showModal();
 }
