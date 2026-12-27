@@ -24,3 +24,4 @@ input,select,textarea{font-size:16px;min-width:0}
 .news{color:inherit;width:min(440px,92vw);max-height:85vh;overflow:auto;margin:auto}.news::backdrop{background:#0009}.news li{margin-bottom:8px}
 .tabs{margin-bottom:12px}.options{display:grid;gap:8px}.options .right{background:#2e8b57;color:#fff;opacity:1}.options .wrong{background:#c0392b;color:#fff;opacity:1}
 .btn[hidden]{display:none}
+.masked span{filter:blur(7px);user-select:none}

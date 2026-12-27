@@ -160,20 +160,17 @@ function escapeHtml(value = "") {
 }
 
 // Aviso de novidades: aparece uma vez por usuário em cada aparelho.
-const newsKey = `men-news-3.1-${user?.id}`;
+const newsKey = `men-news-3.3-${user?.id}`;
 let seen = false;
 try { seen = localStorage.getItem(newsKey); } catch {}
 if (user && !seen) {
   const dialog = document.createElement("dialog");
   dialog.className = "panel news";
-  dialog.innerHTML = `<h2>Novidades da versão 3.1 🎉</h2>
+  dialog.innerHTML = `<h2>Novidades da versão 3.3 🎉</h2>
     <ul>
-      <li><strong>Exercício diário:</strong> 5 questões na aba Revisão.</li>
-      <li><strong>Revisão:</strong> treine suas palavras salvas com flashcards.</li>
-      <li><strong>Histórico:</strong> reveja as palavras do dia anteriores.</li>
-      <li><strong>Dois sentidos:</strong> algumas palavras agora mostram mais de um uso.</li>
-      <li><strong>Mais pulos:</strong> até 5 palavras por dia.</li>
-      <li><strong>Vocabulário:</strong> ordene de A-Z ou Z-A e veja a categoria.</li>
+      <li><strong>Frase do dia:</strong> ouça, traduza e monte a frase.</li>
+      <li><strong>Vocabulário:</strong> oculte palavras ou traduções para treinar.</li>
+      <li><strong>Perfil:</strong> agora abre pela sua foto.</li>
     </ul>
     <button class="btn primary full">Entendi</button>`;
   dialog.querySelector("button").onclick = () => dialog.close();

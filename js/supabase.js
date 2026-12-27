@@ -30,4 +30,8 @@ export async function showAvatar(){
     const img=new Image();img.src=data.avatar_url;img.alt="Sua foto";el.replaceChildren(img);
   });
 }
-export function setupCommon(){showAvatar();if(!document.querySelector("#toast-container")){const host=document.createElement("div");host.id="toast-container";host.setAttribute("aria-live","polite");host.setAttribute("aria-atomic","true");document.body.appendChild(host);}const toggle=document.querySelector("#theme-toggle");const saved=localStorage.getItem("men-theme");if(saved==="dark")document.body.classList.add("dark");toggle?.addEventListener("click",()=>{document.body.classList.toggle("dark");localStorage.setItem("men-theme",document.body.classList.contains("dark")?"dark":"light");});document.querySelector("#logout")?.addEventListener("click",async()=>{await supabase.auth.signOut();location.href="login.html";});}
+export function setupCommon(){
+  if(!location.pathname.endsWith("profile.html"))document.querySelectorAll(".avatar").forEach(el=>{
+    el.setAttribute("role","link");el.tabIndex=0;el.title="Abrir perfil";el.style.cursor="pointer";
+    el.onclick=()=>location.href="profile.html";el.onkeydown=e=>{if(e.key==="Enter")el.click();};
+  });showAvatar();if(!document.querySelector("#toast-container")){const host=document.createElement("div");host.id="toast-container";host.setAttribute("aria-live","polite");host.setAttribute("aria-atomic","true");document.body.appendChild(host);}const toggle=document.querySelector("#theme-toggle");const saved=localStorage.getItem("men-theme");if(saved==="dark")document.body.classList.add("dark");toggle?.addEventListener("click",()=>{document.body.classList.toggle("dark");localStorage.setItem("men-theme",document.body.classList.contains("dark")?"dark":"light");});document.querySelector("#logout")?.addEventListener("click",async()=>{await supabase.auth.signOut();location.href="login.html";});}

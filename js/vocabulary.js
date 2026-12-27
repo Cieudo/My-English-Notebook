@@ -6,6 +6,8 @@ const user=await requireUser();
 if(!user) throw new Error("Usuário não autenticado.");
 
 let words=[];
+const hidden={en:false,pt:false};
+const cell=(text,key)=>`<td data-col="${key}" class="${hidden[key]?"masked":""}"><span>${esc(text)}</span> <button class="action-btn" data-eye aria-label="Ocultar ou mostrar">👁</button></td>`;
 const form=document.querySelector("#word-form");
 const msg=document.querySelector("#form-message");
 const body=document.querySelector("#words-body");
@@ -26,7 +28,7 @@ function render(){
   const order=$("sort").value;
   if(order!=="new")list.sort((a,b)=>a.english_word.localeCompare(b.english_word,"en",{sensitivity:"base"})*(order==="az"?1:-1));
   $("word-count").textContent=`${words.length} palavra(s)`;
-  body.innerHTML=list.map(w=>`<tr><td>${esc(w.english_word)}</td><td>${esc([w.portuguese_translation,w.meaning2].filter(Boolean).join(" / "))}</td><td>${esc(w.grammatical_class||"—")}</td><td><span class="status">${labels[w.mastery_level]||"Aprendendo"}</span></td><td><button class="action-btn" data-action="audio" data-id="${w.id}">Ouvir</button><button class="action-btn" data-action="edit" data-id="${w.id}">Editar</button><button class="action-btn danger" data-action="delete" data-id="${w.id}">Excluir</button></td></tr>`).join("")||'<tr><td colspan="5" class="empty">Nenhuma palavra encontrada.</td></tr>';
+  body.innerHTML=list.map(w=>`<tr>${cell(w.english_word,"en")}${cell([w.portuguese_translation,w.meaning2].filter(Boolean).join(" / "),"pt")}<td>${esc(w.grammatical_class||"—")}</td><td><span class="status">${labels[w.mastery_level]||"Aprendendo"}</span></td><td><button class="action-btn" data-action="audio" data-id="${w.id}">Ouvir</button><button class="action-btn" data-action="edit" data-id="${w.id}">Editar</button><button class="action-btn danger" data-action="delete" data-id="${w.id}">Excluir</button></td></tr>`).join("")||'<tr><td colspan="5" class="empty">Nenhuma palavra encontrada.</td></tr>';
 }
 form.addEventListener("submit",async e=>{
   e.preventDefault();
@@ -60,6 +62,12 @@ body.addEventListener("click",async e=>{
     if(error)showToast(traduz(error),"error");else showToast(`“${w.english_word}” foi excluída.`,"success");
     await load();
   }
+});
+body.addEventListener("click",e=>e.target.closest("[data-eye]")?.parentElement.classList.toggle("masked"));
+document.querySelectorAll("[data-hide]").forEach(b=>b.onclick=()=>{
+  const key=b.dataset.hide;hidden[key]=!hidden[key];
+  b.textContent=`${hidden[key]?"Mostrar":"Ocultar"} ${key==="en"?"inglês":"tradução"}`;
+  body.querySelectorAll(`[data-col="${key}"]`).forEach(td=>td.classList.toggle("masked",hidden[key]));
 });
 $("sort").addEventListener("change",render);
 $("add-toggle").onclick=()=>{$("form-panel").hidden=!$("form-panel").hidden;};
