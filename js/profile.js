@@ -3,14 +3,14 @@ setupCommon();
 const user=await requireUser();
 const $=id=>document.getElementById(id);
 if(user){
-  const {data,error}=await supabase.from("profiles").select("name,level").eq("id",user.id).single();
+  const {data,error}=await supabase.from("profiles").select("name,level,show_in_ranking").eq("id",user.id).single();
   if(error)showToast(traduz(error),"error");
-  else{$("name").value=data.name;$("level").value=data.level||"";}
+  else{$("name").value=data.name;$("level").value=data.level||"";$("ranking").checked=data.show_in_ranking;}
   $("profile-form").addEventListener("submit",async e=>{
     e.preventDefault();
     const button=e.target.querySelector("button");button.disabled=true;
     try{
-      const changes={name:$("name").value.trim(),level:$("level").value};
+      const changes={name:$("name").value.trim(),level:$("level").value,show_in_ranking:$("ranking").checked};
       const file=$("photo").files[0];
       if(file){
         const path=`${user.id}/avatar.jpg`;
