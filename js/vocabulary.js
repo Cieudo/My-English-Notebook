@@ -7,7 +7,7 @@ if(!user) throw new Error("Usuário não autenticado.");
 
 let words=[];
 const hidden={en:false,pt:false};
-const cell=(text,key)=>`<td data-col="${key}" class="${hidden[key]?"masked":""}"><span>${esc(text)}</span> <button class="action-btn" data-eye aria-label="Ocultar ou mostrar">👁</button></td>`;
+const cell=(text,key)=>`<td data-col="${key}" class="${hidden[key]?"masked":""}"><span>${esc(text)}</span> <button class="action-btn desk" data-eye aria-label="Ocultar ou mostrar">👁</button></td>`;
 const form=document.querySelector("#word-form");
 const msg=document.querySelector("#form-message");
 const body=document.querySelector("#words-body");
@@ -28,7 +28,7 @@ function render(){
   const order=$("sort").value;
   if(order!=="new")list.sort((a,b)=>a.english_word.localeCompare(b.english_word,"en",{sensitivity:"base"})*(order==="az"?1:-1));
   $("word-count").textContent=`${words.length} palavra(s)`;
-  body.innerHTML=list.map(w=>`<tr>${cell(w.english_word,"en")}${cell([w.portuguese_translation,w.meaning2].filter(Boolean).join(" / "),"pt")}<td>${esc(w.grammatical_class||"—")}</td><td><span class="status">${labels[w.mastery_level]||"Aprendendo"}</span></td><td><button class="action-btn" data-action="audio" data-id="${w.id}">Ouvir</button><button class="action-btn" data-action="edit" data-id="${w.id}">Editar</button><button class="action-btn danger" data-action="delete" data-id="${w.id}">Excluir</button></td></tr>`).join("")||'<tr><td colspan="5" class="empty">Nenhuma palavra encontrada.</td></tr>';
+  body.innerHTML=list.map(w=>`<tr>${cell(w.english_word,"en")}${cell([w.portuguese_translation,w.meaning2].filter(Boolean).join(" / "),"pt")}<td>${esc(w.grammatical_class||"—")}</td><td><span class="status">${labels[w.mastery_level]||"Aprendendo"}</span><button class="action-btn mob" data-card aria-label="Ocultar ou mostrar">👁</button></td><td><button class="action-btn" data-action="audio" data-id="${w.id}">🔊 Ouvir</button><button class="action-btn mob more" data-more aria-label="Mais opções">⋮</button><button class="action-btn" data-action="edit" data-id="${w.id}">Editar</button><button class="action-btn danger" data-action="delete" data-id="${w.id}">Excluir</button></td></tr>`).join("")||'<tr><td colspan="5" class="empty">Nenhuma palavra encontrada.</td></tr>';
 }
 form.addEventListener("submit",async e=>{
   e.preventDefault();
@@ -64,10 +64,21 @@ body.addEventListener("click",async e=>{
   }
 });
 body.addEventListener("click",e=>e.target.closest("[data-eye]")?.parentElement.classList.toggle("masked"));
-document.querySelectorAll("[data-hide]").forEach(b=>b.onclick=()=>{
-  const key=b.dataset.hide;hidden[key]=!hidden[key];
-  b.textContent=`${hidden[key]?"Mostrar":"Ocultar"} ${key==="en"?"inglês":"tradução"}`;
-  body.querySelectorAll(`[data-col="${key}"]`).forEach(td=>td.classList.toggle("masked",hidden[key]));
+// Um olho por cartão (celular): revela o que está oculto ou oculta o lado do modo atual.
+body.addEventListener("click",e=>{
+  const more=e.target.closest("[data-more]");
+  if(more){more.closest("tr").classList.toggle("menu");return;}
+  const eye=e.target.closest("[data-card]");
+  if(!eye)return;
+  const row=eye.closest("tr"),masked=row.querySelectorAll("td.masked");
+  if(masked.length)masked.forEach(td=>td.classList.remove("masked"));
+  else row.querySelector(`[data-col="${hidden.en?"en":"pt"}"]`).classList.add("masked");
+});
+const modes=document.querySelectorAll("[data-mode]");
+modes.forEach(b=>b.onclick=()=>{
+  hidden.en=b.dataset.mode==="en";hidden.pt=b.dataset.mode==="pt";
+  modes.forEach(o=>o.className=`btn ${o===b?"primary":"secondary"}`);
+  render();
 });
 $("sort").addEventListener("change",render);
 $("add-toggle").onclick=()=>{$("form-panel").hidden=!$("form-panel").hidden;};
