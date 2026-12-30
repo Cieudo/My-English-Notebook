@@ -160,16 +160,17 @@ function escapeHtml(value = "") {
 }
 
 // Aviso de novidades: aparece uma vez por usuário em cada aparelho.
-const newsKey = `men-news-3.4-${user?.id}`;
+const newsKey = `men-news-3.5-${user?.id}`;
 let seen = false;
 try { seen = localStorage.getItem(newsKey); } catch {}
 if (user && !seen) {
   const dialog = document.createElement("dialog");
   dialog.className = "panel news";
-  dialog.innerHTML = `<h2>Novidades da versão 3.4 🎉</h2>
+  dialog.innerHTML = `<h2>Novidades da versão 3.5 🎉</h2>
     <ul>
-      <li><strong>Ranking:</strong> some pontos com o exercício e a frase do dia. No perfil, você pode ficar de fora.</li>
-      <li><strong>Celular:</strong> vocabulário mais compacto.</li>
+      <li><strong>Meu progresso:</strong> toque na sua foto.</li>
+      <li><strong>Sugestões:</strong> envie ideias e erros pelo botão no fim da tela inicial.</li>
+      <li><strong>Mais palavras e frases.</strong></li>
     </ul>
     <button class="btn primary full">Entendi</button>`;
   dialog.querySelector("button").onclick = () => dialog.close();

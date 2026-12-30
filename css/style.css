@@ -48,3 +48,6 @@ input,select,textarea{font-size:16px;min-width:0}
  #words-body .masked span{filter:none;font-size:0}
  #words-body .masked span::after{content:"••••••";font-size:15px;letter-spacing:2px}
 }
+#progress{margin-bottom:20px}#progress h3{margin:18px 0 8px}
+.bar{display:grid;grid-template-columns:100px 1fr 44px;gap:8px;align-items:center;margin:6px 0;font-size:13px}.bar div{height:10px;border-radius:6px;background:var(--line)}.bar i{display:block;height:100%;border-radius:6px;background:#58bd84}
+.weak{display:flex;align-items:center;gap:10px}.weak strong{flex:1}
